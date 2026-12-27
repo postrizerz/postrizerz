@@ -3,6 +3,7 @@ const colorButtons = document.querySelectorAll('.color-btn');
 const priceDisplay = document.getElementById('price-display');
 const imageUpload = document.getElementById('image-upload');
 const userImage = document.getElementById('user-image');
+const imagePlaceholder = document.getElementById('image-placeholder');
 const frameOverlay = document.getElementById('frame-overlay');
 
 function updatePressedState(buttons, selectedButton) {
@@ -48,11 +49,20 @@ if (imageUpload && userImage) {
         const reader = new FileReader();
         reader.addEventListener('load', loadEvent => {
             userImage.style.opacity = '0';
-            setTimeout(() => {
-                userImage.src = loadEvent.target.result;
-                userImage.alt = 'Customer image preview';
-                userImage.style.opacity = '1';
-            }, 150);
+            userImage.alt = 'Customer image preview';
+            userImage.onload = () => {
+                userImage.hidden = false;
+                if (imagePlaceholder) imagePlaceholder.hidden = true;
+                requestAnimationFrame(() => {
+                    userImage.style.opacity = '1';
+                });
+            };
+            userImage.onerror = () => {
+                userImage.hidden = true;
+                if (imagePlaceholder) imagePlaceholder.hidden = false;
+                alert('That file could not be displayed as an image. Please choose another one.');
+            };
+            userImage.src = loadEvent.target.result;
         });
         reader.addEventListener('error', () => {
             alert('We could not read that image. Please choose another file.');
