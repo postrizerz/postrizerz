@@ -1,223 +1,210 @@
-// مسك العناصر
-const sizeBtns = document.querySelectorAll('.size-btn');
-const colorBtns = document.querySelectorAll('.color-btn');
+const sizeButtons = document.querySelectorAll('.size-btn');
+const colorButtons = document.querySelectorAll('.color-btn');
 const priceDisplay = document.getElementById('price-display');
 const imageUpload = document.getElementById('image-upload');
 const userImage = document.getElementById('user-image');
-const frameOverlay = document.getElementById('frame-overlay'); 
+const frameOverlay = document.getElementById('frame-overlay');
 
-// 1. تغيير المقاس والسعر البريميم
-if(sizeBtns) {
-    sizeBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            sizeBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            const newPrice = btn.getAttribute('data-price');
-            if(priceDisplay) {
-                priceDisplay.style.opacity = '0';
-                priceDisplay.style.transform = 'translateY(5px)';
-                
-                setTimeout(() => {
-                    priceDisplay.innerText = newPrice;
-                    priceDisplay.style.opacity = '1';
-                    priceDisplay.style.transform = 'translateY(0)';
-                }, 250);
-            }
-        });
+function updatePressedState(buttons, selectedButton) {
+    buttons.forEach(button => {
+        const isSelected = button === selectedButton;
+        button.classList.toggle('active', isSelected);
+        button.setAttribute('aria-pressed', String(isSelected));
     });
 }
 
-// 2. تغيير لون الفريم PVC
-if(colorBtns) {
-    colorBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            colorBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+sizeButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        updatePressedState(sizeButtons, button);
 
-            const selectedColor = btn.getAttribute('data-color');
-            if(frameOverlay) {
-                if(selectedColor === 'white') {
-                    frameOverlay.style.borderColor = '#f5f5f5'; 
-                } else {
-                    frameOverlay.style.borderColor = '#000000'; 
-                }
-            }
-        });
+        if (!priceDisplay) return;
+
+        const newPrice = button.getAttribute('data-price');
+        priceDisplay.style.opacity = '0';
+        priceDisplay.style.transform = 'translateY(5px)';
+
+        setTimeout(() => {
+            priceDisplay.textContent = newPrice;
+            priceDisplay.style.opacity = '1';
+            priceDisplay.style.transform = 'translateY(0)';
+        }, 250);
     });
-}
-
-// 3. رفع الصورة (نعومة في التحميل)
-if(imageUpload && userImage) {
-    imageUpload.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                userImage.style.opacity = '0'; 
-                setTimeout(() => {
-                    userImage.src = event.target.result;
-                    userImage.style.opacity = '1'; 
-                }, 300);
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-}
-
-// 4. الأسئلة الشائعة
-const faqItems = document.querySelectorAll('.faq-item');
-faqItems.forEach(item => {
-    const questionBtn = item.querySelector('.faq-question');
-    if(questionBtn) {
-        questionBtn.addEventListener('click', () => {
-            const isActive = item.classList.contains('active');
-            const answer = item.querySelector('.faq-answer');
-            
-            faqItems.forEach(otherItem => {
-                otherItem.classList.remove('active');
-                if(otherItem.querySelector('.faq-answer')) {
-                    otherItem.querySelector('.faq-answer').style.maxHeight = null;
-                }
-            });
-
-            if (!isActive && answer) {
-                item.classList.add('active');
-                answer.style.maxHeight = answer.scrollHeight + 'px';
-            }
-        });
-    }
 });
 
-// 5. بناء المعرض
+colorButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        updatePressedState(colorButtons, button);
+
+        if (!frameOverlay) return;
+        frameOverlay.style.borderColor = button.dataset.color === 'white' ? '#f5f5f5' : '#000000';
+    });
+});
+
+if (imageUpload && userImage) {
+    imageUpload.addEventListener('change', event => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.addEventListener('load', loadEvent => {
+            userImage.style.opacity = '0';
+            setTimeout(() => {
+                userImage.src = loadEvent.target.result;
+                userImage.alt = 'Customer image preview';
+                userImage.style.opacity = '1';
+            }, 150);
+        });
+        reader.addEventListener('error', () => {
+            alert('We could not read that image. Please choose another file.');
+        });
+        reader.readAsDataURL(file);
+    });
+}
+
+const faqItems = document.querySelectorAll('.faq-item');
+faqItems.forEach(item => {
+    const questionButton = item.querySelector('.faq-question');
+    const answer = item.querySelector('.faq-answer');
+    if (!questionButton || !answer) return;
+
+    questionButton.addEventListener('click', () => {
+        const willOpen = !item.classList.contains('active');
+
+        faqItems.forEach(otherItem => {
+            otherItem.classList.remove('active');
+            const otherButton = otherItem.querySelector('.faq-question');
+            const otherAnswer = otherItem.querySelector('.faq-answer');
+            if (otherButton) otherButton.setAttribute('aria-expanded', 'false');
+            if (otherAnswer) otherAnswer.style.maxHeight = null;
+        });
+
+        if (willOpen) {
+            item.classList.add('active');
+            questionButton.setAttribute('aria-expanded', 'true');
+            answer.style.maxHeight = `${answer.scrollHeight}px`;
+        }
+    });
+});
+
 const galleryContainer = document.getElementById('dynamic-gallery');
 function renderGallery() {
-    if (!galleryContainer) return; 
+    if (!galleryContainer || !Array.isArray(postersData)) return;
 
-    let htmlContent = '';
+    const fragment = document.createDocumentFragment();
     postersData.forEach(poster => {
-        htmlContent += `
-            <a href="product.html?title=${encodeURIComponent(poster.title)}&img=${encodeURIComponent(poster.image)}" class="poster-card" data-category="${poster.category}">
-                <div class="card-img-wrapper">
-                    <img src="${poster.image}" alt="${poster.title}" loading="lazy">
-                </div>
-                <div class="card-info">
-                    <h4>${poster.title}</h4>
-                    <span>يبدأ من ${poster.price} ج.م</span>
-                </div>
-            </a>
-        `;
+        const card = document.createElement('a');
+        card.href = `product.html?title=${encodeURIComponent(poster.title)}&img=${encodeURIComponent(poster.image)}`;
+        card.className = 'poster-card';
+        card.dataset.category = poster.category;
+
+        const imageWrapper = document.createElement('div');
+        imageWrapper.className = 'card-img-wrapper';
+        const image = document.createElement('img');
+        image.src = poster.image;
+        image.alt = `${poster.title} poster`;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        imageWrapper.append(image);
+
+        const cardInfo = document.createElement('div');
+        cardInfo.className = 'card-info';
+        const title = document.createElement('h4');
+        title.textContent = poster.title;
+        const price = document.createElement('span');
+        price.textContent = `From EGP ${poster.price}`;
+        cardInfo.append(title, price);
+        card.append(imageWrapper, cardInfo);
+        fragment.append(card);
     });
-    galleryContainer.innerHTML = htmlContent;
+
+    galleryContainer.replaceChildren(fragment);
 }
 renderGallery();
 
-// 6. الفلترة
 const filterButtons = document.querySelectorAll('.filter-btn');
 const posterCards = document.querySelectorAll('.poster-card');
-if(filterButtons) {
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
+filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        filterButtons.forEach(filterButton => {
+            const isSelected = filterButton === button;
+            filterButton.classList.toggle('active', isSelected);
+            filterButton.setAttribute('aria-pressed', String(isSelected));
+        });
 
-            const filterValue = button.getAttribute('data-filter');
-
-            posterCards.forEach(card => {
-                const cardCategory = card.getAttribute('data-category');
-                card.style.opacity = '0';
-                card.style.transform = 'scale(0.8) translateY(20px)';
-                
-                setTimeout(() => {
-                    card.classList.add('hidden');
-                    if (filterValue === 'all' || filterValue === cardCategory) {
-                        card.classList.remove('hidden');
-                        setTimeout(() => {
-                            card.style.opacity = '1';
-                            card.style.transform = 'scale(1) translateY(0)';
-                        }, 50);
-                    }
-                }, 300);
-            });
+        const filterValue = button.dataset.filter;
+        posterCards.forEach(card => {
+            const isVisible = filterValue === 'all' || filterValue === card.dataset.category;
+            card.classList.toggle('hidden', !isVisible);
+            card.style.opacity = isVisible ? '1' : '0';
+            card.style.transform = isVisible ? 'scale(1) translateY(0)' : 'scale(0.8) translateY(20px)';
         });
     });
-}
+});
 
-// ==========================================
-// 7. نظام الطلب للـ Custom Frame (الصفحة الرئيسية)
-// ==========================================
-const customOrderBtn = document.getElementById('custom-order-btn');
+const customOrderForm = document.getElementById('custom-order-form');
+const customOrderButton = document.getElementById('custom-order-btn');
+if (customOrderForm && customOrderButton) {
+    customOrderForm.addEventListener('submit', event => {
+        event.preventDefault();
 
-if(customOrderBtn) {
-    customOrderBtn.addEventListener('click', (e) => {
-        e.preventDefault(); 
-        
-        try {
-            const name = document.getElementById('custom-name').value;
-            const phone = document.getElementById('custom-phone').value;
-            const address = document.getElementById('custom-address').value;
-            const imageUploadInput = document.getElementById('image-upload');
+        const name = document.getElementById('custom-name').value.trim();
+        const phone = document.getElementById('custom-phone').value.trim();
+        const address = document.getElementById('custom-address').value.trim();
+        const imageUploadInput = document.getElementById('image-upload');
+        const uploadedImage = imageUploadInput ? imageUploadInput.files[0] : null;
+        const totalPriceNum = Number.parseInt(priceDisplay.textContent, 10);
+        const depositAmount = totalPriceNum / 2;
+        const selectedSizeButton = document.querySelector('.right-controls .size-btn.active');
+        const selectedColorButton = document.querySelector('.right-controls .color-btn.active');
 
-            if(!name || !phone || !address) {
-                alert('عشان خاطري يا قناص املأ بيانات الشحن كلها الأول! 😅');
-                return;
-            }
+        if (!name || !phone || !address || !selectedSizeButton || !selectedColorButton) {
+            alert('Please fill in all the shipping details first.');
+            return;
+        }
 
-            const uploadedImage = imageUploadInput ? imageUploadInput.files[0] : null;
+        const orderData = {
+            posterTitle: 'Custom Design (customer image)',
+            size: selectedSizeButton.textContent.trim(),
+            color: selectedColorButton.dataset.color,
+            totalPrice: totalPriceNum,
+            deposit: depositAmount,
+            name,
+            phone,
+            address,
+            imgUrl: uploadedImage ? 'Customer will send the image via WhatsApp' : 'No image uploaded (customer will send it via WhatsApp)'
+        };
 
-            const currentPriceText = document.getElementById('price-display').innerText;
-            const totalPriceNum = parseInt(currentPriceText);
-            const depositAmount = totalPriceNum / 2;
+        const originalText = customOrderButton.textContent;
+        customOrderButton.textContent = 'Sending your order...';
+        customOrderButton.disabled = true;
 
-            const selectedSize = document.querySelector('.right-controls .size-btn.active').innerText;
-            const selectedColor = document.querySelector('.right-controls .color-btn.active').getAttribute('data-color');
-
-            const orderData = {
-                posterTitle: "Custom Design (صورة العميل)",
-                size: selectedSize,
-                color: selectedColor,
-                totalPrice: totalPriceNum,
-                deposit: depositAmount,
-                name: name,
-                phone: phone,
-                address: address,
-                imgUrl: uploadedImage ? "صورة خاصة (العميل هيبعتها واتساب)" : "لم يرفع صورة (هيبعتها واتساب)"
-            };
-
-            const originalText = customOrderBtn.innerText;
-            customOrderBtn.innerText = "جاري إرسال الطلب... ⏳";
-            customOrderBtn.disabled = true;
-
-            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJ1OgO6eRZCKzrLhDxpXJq4NlH-jGYRvO58mf3NUcpGbMi2Pm9iSSahUVMlQ5O2IeZ/exec"; 
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors', // دي اللي بتخلي GitHub وجوجل ميضربوش ايرور
-                body: JSON.stringify(orderData)
-            })
+        const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbwJ1OgO6eRZCKzrLhDxpXJq4NlH-jGYRvO58mf3NUcpGbMi2Pm9iSSahUVMlQ5O2IeZ/exec';
+        fetch(googleScriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(orderData)
+        })
             .then(() => {
-                customOrderBtn.innerText = originalText;
-                customOrderBtn.disabled = false;
-                document.getElementById('deposit-amount-custom').innerText = depositAmount;
-                document.getElementById('payment-popup-custom').style.display = 'flex';
+                document.getElementById('deposit-amount-custom').textContent = depositAmount;
+                const paymentPopup = document.getElementById('payment-popup-custom');
+                paymentPopup.style.display = 'flex';
+                document.getElementById('close-popup-custom').focus();
             })
             .catch(error => {
-                console.error(error);
-                customOrderBtn.innerText = originalText;
-                customOrderBtn.disabled = false;
-                document.getElementById('deposit-amount-custom').innerText = depositAmount;
-                document.getElementById('payment-popup-custom').style.display = 'flex';
+                console.error('Order request failed:', error);
+                alert("We couldn't send your order. Please try again.");
+            })
+            .finally(() => {
+                customOrderButton.textContent = originalText;
+                customOrderButton.disabled = false;
             });
-
-        } catch (err) {
-            alert("في مشكلة صغيرة: " + err.message);
-        }
     });
 
-    const closePopupBtn = document.getElementById('close-popup-custom');
-    if(closePopupBtn) {
-        closePopupBtn.addEventListener('click', () => {
+    const closePopupButton = document.getElementById('close-popup-custom');
+    if (closePopupButton) {
+        closePopupButton.addEventListener('click', () => {
             document.getElementById('payment-popup-custom').style.display = 'none';
+            customOrderButton.focus();
         });
     }
 }

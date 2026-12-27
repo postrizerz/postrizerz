@@ -1,6 +1,6 @@
-// ملف data.js
+
 const postersData = [
-    // === قسم الأنمي (Anime) ===
+
     {
         title: "Red Sword Warrior",
         category: "anime",
@@ -25,8 +25,8 @@ const postersData = [
         price: 220,
         image: "images/anime/4.jpg"
     },
-    
-    // === قسم الأفلام (Movies) ===
+
+
     {
         title: "Blade Runner 2049",
         category: "movies",
@@ -154,7 +154,7 @@ const postersData = [
         image: "images/movies/39.jpg"
     },
 
-    // === قسم المسلسلات (Series) ===
+
     {
         title: "Sherlock Holmes",
         category: "series",
@@ -173,8 +173,8 @@ const postersData = [
         price: 220,
         image: "images/series/23.jpg"
     },
-    
-    // === قسم السيارات (cars) ===
+
+
     {
         title: "Neon Muscle Car",
         category: "cars",
@@ -271,7 +271,7 @@ const postersData = [
         price: 220,
         image: "images/cars/12 (3).jpg"
     },
-// === قسم الجيمنج (Gaming) ===
+
     {
         title: "GTA IV Wanted",
         category: "gaming",
@@ -314,7 +314,7 @@ const postersData = [
         price: 220,
         image: "images/gaming/7.jpg"
     },
-    // === قسم التحفيز (Motivation) ===
+
     {
         title: "Discipline Statue",
         category: "motivation",
@@ -334,7 +334,7 @@ const postersData = [
         image: "images/motivation/5 (3).jpg"
     },
 
-        // === قسم التحفيز (Motivation) ===
+
     {
         title: "Money Talks",
         category: "money",
@@ -343,5 +343,5 @@ const postersData = [
     },
 
 
-    // تقدر تنسخ السطر ده وتزود 100 صورة براحتك هنا!
+
 ];
